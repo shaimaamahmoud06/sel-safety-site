@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+node_modules/
+# saved earlier versions: kept on the computer, git history takes over from here
+approved/

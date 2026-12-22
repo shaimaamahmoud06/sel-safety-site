@@ -1,0 +1,75 @@
+/* Sel Safety design tokens. Components use these names only, never raw hex. */
+@font-face { font-family: "Jost"; src: url(vendor/fonts/jost.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(vendor/fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  /* Brand (from SEL SAFETY BRAND.pdf / logo) */
+  --sel-blue: #1F3D8A;
+  --sel-red: #E12614;
+  --sel-yellow: #FFDF00;
+
+  /* Blues derived from the brand hue (≈224°) */
+  --blue-midnight: #04070F;
+  --blue-ink: #0B1634;
+  --blue-deep: #13275C;
+  --blue-steel: #2E4C80;
+  --blue-haze: #7E98C4;
+  --blue-glow: #3D6BFF;
+  --blue-sky: #8FB0FF;
+  --blue-periwinkle: #A3ADFF;
+  --blue-ice: #E6EDFF;
+  --cyan-ice: #A8E6FF;
+
+  /* Neutrals */
+  --white: #FFFFFF;
+  --white-ice: #F6F8FD;
+  --marble: #F3F1EC;
+  --marble-cool: #E4E8F0;
+  --grey-line: #D9D9D9;
+
+  /* Product colours used by the 3D model */
+  --hat-plastic: #F2A516;
+  --zip-navy: #1B2340;
+
+  /* Type: Jost (headlines, close to the logo's lettering) + Inter (text). On trial since 2026-12-22;
+   * Roboto is the brand guide's font, so the change needs client OK */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display-sans: "Jost", var(--font-body);
+  --font-display-serif: "Instrument Serif", Georgia, serif;
+  --font-display-condensed: "Barlow Condensed", var(--font-body);
+
+  /* Six sizes only */
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-title: clamp(28px, 1.6vw + 16px, 48px); /* screen 3: long headlines and the fabric index */
+  --fs-display: clamp(40px, 3.2vw + 24px, 84px);
+
+  --fs-giant: clamp(72px, 13vw, 260px); /* light pages: the words running behind the objects */
+
+  /* Light pages (after the hero) */
+  --ink: color-mix(in srgb, var(--blue-ink) 78%, var(--sel-blue));
+  --ink-dim: color-mix(in srgb, var(--blue-ink) 68%, var(--white-ice));
+  --paper: var(--white-ice);
+  --r-sheet: 32px;
+  --r-card: 24px;
+  --shadow-card: 0 32px 64px -24px color-mix(in srgb, var(--sel-blue) 34%, transparent);
+  --shadow-pill: 0 12px 32px -12px color-mix(in srgb, var(--sel-blue) 32%, transparent);
+
+  /* 4px grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+  --s-24: 96px;
+  --s-32: 128px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-look: 900ms;
+}

@@ -1,0 +1,31 @@
+/* node tools/survey.mjs [forearm output json]: saves assets/hero-data.json. Needs the dev server. */
+import { spawn, execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "hero-data.json");
+const cache = join(homedir(), "Library/Caches/ms-playwright");
+const dir = readdirSync(cache).find((d) => d.startsWith("chromium_headless_shell"));
+const sub = readdirSync(join(cache, dir)).find((d) => d.startsWith("chrome"));
+const bin = join(cache, dir, sub, readdirSync(join(cache, dir, sub)).find((f) => /^(chrome-)?headless[-_]shell$/.test(f)));
+const tmp = mkdtempSync(join(tmpdir(), "stills-"));
+const chrome = spawn(bin, ["--remote-debugging-port=0", `--user-data-dir=${tmp}`, "--use-angle=metal", "--enable-gpu", "--hide-scrollbars", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+const stop = () => { chrome.kill(); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+setTimeout(() => { console.error("timed out"); stop(); process.exit(1); }, 100000).unref();
+const port = await new Promise((ok) => { let s = ""; chrome.stderr.on("data", (d) => { s += d; const m = s.match(/ws:\/\/[^:]+:(\d+)/); if (m) ok(m[1]); }); });
+const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
+const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+let n = 0; const open = new Map();
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.method === "Runtime.exceptionThrown") console.error("PAGE ERROR", m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); const p = open.get(m.id); if (p) { open.delete(m.id); m.error ? p[1](new Error(m.error.message)) : p[0](m.result); } };
+const send = (method, params = {}) => new Promise((a, b) => { open.set(++n, [a, b]); ws.send(JSON.stringify({ id: n, method, params })); });
+const run = async (expression) => { const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+await send("Page.enable"); await send("Runtime.enable");
+await send("Page.navigate", { url: "http://localhost:5178/tools/survey/index.html" });
+for (let i = 0; i < 300 && !(await run("!!window.__out")); i++) await wait(200);
+const out = JSON.parse(await run("JSON.stringify(window.__out)"));
+if (out.error || !out.data) { console.error(out); stop(); process.exit(1); }
+writeFileSync(OUT, JSON.stringify(out.data)); if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(out.forearm));
+const { grid, ...bead } = out.data.bead; console.log(JSON.stringify({ ...out.data, bead }), "grid", grid.length, "forearm", out.forearm.p.length / 3);
+stop(); await wait(300); rmSync(tmp, { recursive: true, force: true }); process.exit(0);

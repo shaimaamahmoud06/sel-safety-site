@@ -1,0 +1,489 @@
+/* ------------------------------------------------------------------ base */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; margin: 0; padding: 0; }
+p, h1, h2 { margin: 0; }
+
+/* ------------------------------------------------------------------ look: theme tokens (Holo Rim) */
+body[data-look="holo"] {
+  --page-bg: var(--blue-midnight);
+  --fg: var(--white);
+  --fg-dim: color-mix(in srgb, var(--white) 66%, transparent);
+  --line: color-mix(in srgb, var(--blue-ice) 18%, transparent);
+  --logo-ink: var(--white);
+  --cta-bg: var(--white);
+  --cta-fg: var(--blue-ink);
+  --display-font: var(--font-display-sans);
+  --display-weight: 300;
+  --display-case: none;
+  --eyebrow-color: var(--blue-periwinkle);
+}
+
+/* ------------------------------------------------------------------ stage */
+/* 100vh + chapters 1–3 (540vh): keep in step with the budget in hero.js */
+.hero { position: relative; height: 640vh; }
+/* screen 3 comes up under the hero like a page, then pins: 100vh + LEAD (70vh) + PIN (170vh) in shoe-page.js */
+.shoe-page {
+  position: relative; z-index: 2; height: 340vh;
+  margin-top: calc(-1 * var(--r-sheet)); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--paper);
+}
+.shoe-page .stage { --c1: 0; } /* no brand-mark frame here: the stacked scrim is on from the start */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  --hx: 38%;
+  --hy: 42%;
+  --mx: 0;
+  --my: 0;
+  --c1: 1;
+  --c2: 0;
+  --c3: 0;
+}
+.webgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+
+/* ------------------------------------------------------------------ background layers */
+.bg, .bg > * { position: absolute; inset: 0; pointer-events: none; }
+.bg { z-index: 0; transition: opacity 260ms ease; }
+.bg > * { opacity: 0; transition: opacity var(--dur-look) var(--ease-out); }
+
+
+
+/* Holo Rim (reversed: dark centre, iridescent light at the edges) */
+[data-look="holo"] .bg-base {
+  opacity: 1;
+  background: linear-gradient(160deg, var(--blue-ink) 0%, var(--blue-midnight) 100%);
+}
+/* Soft lights: plain gradients that only move (the graphics chip slides ready-made pictures around;
+ * a live 80px blur had to be worked out again on every frame). */
+[data-look="holo"] .bg-blobs { opacity: 1; }
+[data-look="holo"] .bg-vignette {
+  opacity: 1; inset: auto; left: 0; top: 0; width: 68vmax; height: 68vmax; margin: -34vmax 0 0 -34vmax;
+  transform: translate3d(38vw, 42svh, 0); will-change: transform;
+  background: radial-gradient(closest-side, var(--blue-midnight) 0%, color-mix(in srgb, var(--blue-midnight) 88%, transparent) 39%, color-mix(in srgb, var(--blue-midnight) 40%, transparent) 72%, transparent 100%);
+}
+.bg-blobs i {
+  position: absolute; width: 74vmax; height: 74vmax; border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 96%, transparent) 48%, color-mix(in srgb, var(--c) 78%, transparent) 62%, color-mix(in srgb, var(--c) 38%, transparent) 78%, color-mix(in srgb, var(--c) 10%, transparent) 91%, transparent 100%);
+  animation: drift 32s ease-in-out infinite alternate;
+}
+.bg-blobs i:nth-child(1) { --c: var(--sel-blue); opacity: 0.85; left: -18vmax; top: calc(30% - 8vmax); animation-duration: 38s; }
+.bg-blobs i:nth-child(2) { --c: var(--blue-glow); opacity: 0.6; right: -24vmax; top: -26vmax; animation-duration: 30s; animation-delay: -8s; }
+.bg-blobs i:nth-child(3) { --c: var(--blue-periwinkle); opacity: 0.3; right: -2vmax; bottom: -38vmax; animation-duration: 42s; animation-delay: -16s; }
+.bg-blobs i:nth-child(4) { display: none; }
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6vmax, -4vmax, 0) scale(1.08); }
+  100% { transform: translate3d(-4vmax, 5vmax, 0) scale(0.94); }
+}
+
+
+/* film grain: also keeps the gradients from banding */
+.grain { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0.55; background: url(assets/grain.png); }
+
+/* ------------------------------------------------------------------ header */
+.site-header {
+  /* fixed across all sections */
+  position: fixed; z-index: 10; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--s-8) var(--s-16);
+}
+.logo { display: block; width: 168px; color: var(--logo-ink); transition: color var(--dur-look) var(--ease-out); }
+.logo svg { display: block; width: 100%; height: auto; }
+.nav ul { display: flex; gap: var(--s-8); }
+.nav a {
+  font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim);
+  transition: color 200ms ease;
+}
+.nav a:hover, .nav a:focus-visible { color: var(--fg); }
+
+/* ------------------------------------------------------------------ first frame: the brand behind the statue */
+/* Sits between the background and the 3D canvas, so the hat and head cover part of the word. */
+.brand-mark {
+  position: absolute; z-index: 0; margin: 0;
+  left: 4vw; top: 9vh;
+  width: min(79vw, 165vh);
+  opacity: var(--c1); will-change: transform, opacity;
+  transform: translate3d(0, calc((1 - var(--c1)) * -32px), 0);
+  pointer-events: none;
+}
+.brand-mark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.brand-mark .word {
+  fill: color-mix(in srgb, var(--blue-ice) 82%, var(--blue-periwinkle));
+  filter:
+    drop-shadow(0 0 0.35vw color-mix(in srgb, var(--blue-periwinkle) 80%, transparent))
+    drop-shadow(0 0 2.4vw color-mix(in srgb, var(--blue-glow) 55%, transparent));
+}
+.brand-mark .cube path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.brand-mark .cube .halo { stroke: color-mix(in srgb, var(--blue-sky) 35%, transparent); stroke-width: 1.4; }
+.brand-mark .cube .edge { stroke: color-mix(in srgb, var(--blue-ice) 70%, var(--blue-sky)); stroke-width: 0.35; }
+.brand-mark .cube { filter: drop-shadow(0 0 0.6vw color-mix(in srgb, var(--blue-glow) 70%, transparent)); }
+/* ------------------------------------------------------------------ first frame: the headline */
+/* Lights up like reflective tape: the words wait unlit, then one beam crosses them, left to right,
+ * while David turns to face them. Behind the beam they stay plain white. */
+@property --beam { syntax: "<percentage>"; inherits: false; initial-value: -30%; }
+.copy.copy-1 {
+  max-width: none; left: 54vw; width: max-content;
+  top: calc(9vh + min(79vw, 165vh) * 0.19 + var(--s-12)); /* clear of the big word's descender (.brand-mark) */
+  opacity: var(--c1); transform: translate3d(0, calc((1 - var(--c1)) * -32px), 0);
+}
+.headline .line {
+  display: block; white-space: nowrap;
+  padding-bottom: 0.14em; margin-bottom: -0.14em; /* room for the descenders inside the clipped background */
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg,
+    var(--white) calc(var(--beam) - 26%),
+    var(--blue-sky) calc(var(--beam) - 9%),
+    var(--white) var(--beam),
+    color-mix(in srgb, var(--blue-sky) 20%, transparent) calc(var(--beam) + 5%));
+}
+:is(.loaded, .headline-on) .headline .line {
+  animation:
+    beam 2100ms cubic-bezier(0.45, 0.05, 0.25, 1) calc(500ms + var(--i) * 260ms) both,
+    beam-glow 2900ms ease-out calc(500ms + var(--i) * 260ms) both;
+}
+@keyframes beam { from { --beam: -30%; } to { --beam: 130%; } }
+@keyframes beam-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  45% { filter: drop-shadow(0 0 20px color-mix(in srgb, var(--blue-glow) 85%, transparent)); }
+}
+.still-copy .headline .line { animation: none; color: var(--fg); background: none; }
+@media (forced-colors: active) { .headline .line { animation: none; color: CanvasText; background: none; } }
+
+/* the small header logo takes over once the big one has gone */
+.logo { opacity: calc(1 - var(--brand, 1)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ------------------------------------------------------------------ copy */
+.copy { position: absolute; z-index: 5; max-width: 500px; }
+.copy-2 {
+  left: var(--s-16);
+  top: 128px;
+  width: min(460px, 36vw);
+  opacity: var(--c2);
+  transform: translate3d(0, calc((1 - var(--c2)) * 24px), 0);
+  pointer-events: none;
+}
+.copy-3 {
+  left: var(--s-16);
+  top: 50%;
+  width: min(440px, 34vw);
+  opacity: var(--c3);
+  transform: translate3d(0, calc(-50% + (1 - var(--c3)) * 24px), 0);
+  pointer-events: none;
+}
+/* chapter 3 sits over the bead field: a midnight scrim behind the copy keeps it readable */
+.copy-3::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(-1 * var(--s-16)); top: -50vh; width: min(760px, 62vw); height: 200vh;
+  background: linear-gradient(90deg, var(--blue-midnight) 0%, color-mix(in srgb, var(--blue-midnight) 82%, transparent) 55%, transparent 100%);
+}
+.eyebrow {
+  font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--eyebrow-color); margin-bottom: var(--s-4);
+  display: flex; align-items: center; gap: var(--s-3);
+}
+.eyebrow::before { content: ""; width: var(--s-8); height: 1px; background: currentColor; }
+.display {
+  font-family: var(--display-font);
+  font-weight: var(--display-weight);
+  text-transform: var(--display-case);
+  font-size: var(--fs-display);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+/* long headlines (screen 3): the same face, one step down */
+.title {
+  font-family: var(--display-font);
+  font-weight: var(--display-weight);
+  text-transform: var(--display-case);
+  font-size: var(--fs-title);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ screen 3: the shoe */
+.copy-lead, .copy-4, .copy-5 {
+  left: var(--s-16); top: 50%;
+  width: min(500px, 38vw);
+  pointer-events: none;
+}
+/* the column grows with the type, so the lines break the same way beside the shoe at every size */
+.copy-lead { width: min(calc(var(--fs-title) * 12.8), 38vw); max-width: none; opacity: var(--cl, 1); transform: translate3d(0, calc(-50% - (1 - var(--cl, 1)) * 24px), 0); }
+.copy-lead .title { text-wrap: balance; }
+.copy-4 { opacity: var(--c4); transform: translate3d(0, calc(-50% + (1 - var(--c4)) * 24px), 0); }
+.copy-5 { opacity: var(--c5); transform: translate3d(0, calc(-50% + (1 - var(--c5)) * 24px), 0); }
+.volume { margin-top: var(--s-8); max-width: 400px; font-size: var(--fs-md); line-height: 1.5; color: var(--fg-dim); }
+.volume span:first-child {
+  display: block; margin-bottom: var(--s-1);
+  font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--eyebrow-color);
+}
+.details { margin-top: var(--s-6); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
+.details li {
+  font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg);
+  display: flex; align-items: center; gap: var(--s-6);
+}
+.details li + li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+
+/* the five fabric words as a row of chips: the one the shoe is showing fills in */
+.fabric-list {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: var(--s-12);
+  margin: 0; padding: 0 var(--s-6); list-style: none;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2);
+  opacity: var(--cf); transform: translate3d(0, calc((1 - var(--cf)) * 24px), 0);
+  pointer-events: none;
+}
+.fabric-list li {
+  --on: 0;
+  padding: var(--s-2) var(--s-4); border-radius: 999px;
+  font-size: var(--fs-sm); line-height: 1.4;
+  color: color-mix(in srgb, var(--white) calc(var(--on) * 100%), var(--ink));
+  background: color-mix(in srgb, var(--sel-blue) calc(var(--on) * 100%), var(--white));
+}
+
+/* the giant property words, between the page and the shoe */
+.prop-words { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.prop-words span {
+  position: absolute; left: 50%; top: 40%; white-space: nowrap; opacity: 0;
+  font-family: var(--display-font); font-weight: 500; font-size: var(--fs-giant); line-height: 1.1; letter-spacing: -0.03em;
+  color: var(--sel-blue); will-change: transform;
+}
+
+/* the pin on the feature the shoe is showing */
+.shoe-pin {
+  position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--white);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue-glow) 35%, transparent), 0 0 18px var(--blue-glow);
+}
+
+/* the four pillars: one quiet line of type along the bottom of the close */
+.pillars {
+  position: absolute; z-index: 5; left: var(--s-16); right: var(--s-16); bottom: 104px;
+  margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-6);
+  pointer-events: none;
+}
+.pillars li {
+  --on: 0;
+  padding-top: var(--s-4); border-top: 1px solid var(--line);
+  font-size: var(--fs-md); line-height: 1.3; color: var(--fg);
+  opacity: var(--on); transform: translate3d(0, calc((1 - var(--on)) * 12px), 0);
+}
+
+
+/* ------------------------------------------------------------------ layer + bead labels */
+.labels, .bead-labels { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.bead-labels { transition: opacity 200ms ease; }
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.leaders path {
+  fill: none; stroke: color-mix(in srgb, var(--blue-ice) 55%, transparent); stroke-width: 1;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+.labels .dot, .bead-labels .dot {
+  position: absolute; left: 0; top: 0; opacity: 0;
+  display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.04em; color: var(--blue-ink);
+  background: var(--white);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue-glow) 35%, transparent), 0 0 24px var(--blue-glow);
+}
+.bead-labels .dot.pin { width: 8px; height: 8px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue-glow) 35%, transparent); }
+.tag {
+  position: absolute; left: 0; top: 0; opacity: 0; width: 208px;
+  display: grid; gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  border-left: 1px solid color-mix(in srgb, var(--blue-ice) 55%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--blue-midnight) 72%, transparent), transparent);
+  font-size: var(--fs-xs); line-height: 1.45; color: var(--fg-dim);
+}
+.tag .n { font-size: var(--fs-xs); letter-spacing: 0.16em; color: var(--eyebrow-color); }
+.tag b { font-size: var(--fs-sm); font-weight: 500; color: var(--fg); letter-spacing: 0.01em; }
+.tag em {
+  font-style: normal; margin-top: var(--s-1); padding-top: var(--s-2);
+  border-top: 1px solid var(--line); color: var(--cyan-ice); letter-spacing: 0.02em;
+}
+.tag.bead { width: 200px; }
+/* names only: no box, just the name on a hairline */
+.tag.name, .tag.bead.name {
+  width: auto; padding: 0 0 0 var(--s-3); white-space: nowrap; background: none;
+  border-left: 1px solid color-mix(in srgb, var(--blue-ice) 55%, transparent);
+}
+.tag.name b { font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0.02em; }
+/* chapter 2 names sit left of the arm, so they hang off a hairline on their right */
+.bead-labels .tag.name[data-id="light"] { padding: 0 var(--s-3) 0 0; border-left: 0; border-right: 1px solid color-mix(in srgb, var(--blue-ice) 55%, transparent); }
+.labels .tag.name { padding: 0 var(--s-3) 0 0; border-left: 0; border-right: 1px solid color-mix(in srgb, var(--blue-ice) 55%, transparent); text-align: right; }
+.labels .dot.pin, .bead-labels .dot.pin {
+  width: 8px; height: 8px; background: var(--white);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue-glow) 35%, transparent), 0 0 16px var(--blue-glow);
+}
+
+/* the layers as real text (screen readers everywhere; shown on phones, where tags won't fit) */
+.layer-list {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.layer-list li { transition: opacity 200ms ease; }
+
+/* ------------------------------------------------------------------ bottom row */
+.meta {
+  /* right side, next to the scroll hint: the bust fills the bottom-left */
+  position: absolute; z-index: 5; right: calc(var(--s-16) + 96px); bottom: var(--s-10);
+  display: flex; gap: var(--s-6);
+  font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim);
+  opacity: var(--c1);
+}
+.meta li + li::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--line); margin-right: var(--s-6); vertical-align: middle; }
+.scroll-hint {
+  position: absolute; z-index: 5; right: var(--s-16); bottom: var(--s-10);
+  display: flex; align-items: center; gap: var(--s-3);
+  font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim);
+  opacity: calc(var(--c1) * 1);
+}
+.scroll-hint i { position: relative; width: 1px; height: 32px; background: var(--line); overflow: hidden; }
+.scroll-hint i::after {
+  content: ""; position: absolute; left: 0; top: -12px; width: 1px; height: 12px; background: var(--fg);
+  animation: hint 2.4s var(--ease-out) infinite;
+}
+@keyframes hint { to { transform: translateY(44px); } }
+
+.loader {
+  position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-size: var(--fs-xs); letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-dim);
+  transition: opacity 400ms ease, visibility 0s linear 400ms;
+}
+body.loaded .loader { opacity: 0; visibility: hidden; }
+
+/* ------------------------------------------------------------------ tablet */
+@media (max-width: 1100px) {
+  .site-header { padding: var(--s-6) var(--s-10); }
+  .nav ul { gap: var(--s-6); }
+  .copy-2 { left: var(--s-10); width: min(420px, 44vw); }
+  .copy-3 { left: var(--s-10); width: min(400px, 40vw); }
+  .copy-lead, .copy-4, .copy-5 { left: var(--s-10); }
+  .copy-4, .copy-5 { width: min(440px, 42vw); }
+  .copy-lead { width: 36vw; }
+  .pillars { left: var(--s-10); right: var(--s-10); }
+  .meta { right: calc(var(--s-10) + 96px); }
+  .scroll-hint { right: var(--s-10); }
+  .hud-dial { right: var(--s-10); }
+}
+/* first frame: only the place name beside the scroll hint, as in the 2026-12-22 reference */
+.meta li:nth-child(n + 2) { display: none; }
+@media (max-width: 900px) {
+  .nav { display: none; }
+}
+
+/* ------------------------------------------------------------------ stacked: phones and portrait tablets */
+@media (max-width: 767px), (max-aspect-ratio: 9/10) {
+  .copy-2, .copy-3 {
+    left: var(--s-10); right: var(--s-10); width: auto; max-width: 560px;
+    top: auto; bottom: 120px; transform: none;
+  }
+  .copy-2 { top: auto; bottom: auto; top: 96px; }
+  /* first frame: the words sit at the foot of the jacket, on their own scrim */
+  .copy.copy-1 { left: var(--s-10); top: auto; bottom: var(--s-16); transform: translate3d(0, calc((1 - var(--c1)) * -32px), 0); }
+  .copy-1::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    left: calc(-1 * var(--s-10)); width: 100vw; top: calc(-1 * var(--s-32)); bottom: calc(-1 * var(--s-16));
+    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--blue-midnight) 84%, transparent) var(--s-32), var(--blue-midnight) 100%);
+  }
+  .brand-mark { left: 3vw; top: 13vh; width: 94vw; }
+  /* screen 3: shoe on top, words at the bottom */
+  .copy-lead, .copy-4, .copy-5 {
+    left: var(--s-10); right: var(--s-10); width: auto; max-width: 560px;
+    top: auto; bottom: 120px;
+  }
+  body.stills .shoe-page .shoe-still { transform: translate3d(0, calc(var(--cl, 0) * -7%), 0); } /* as SQ.leadLift */
+  .copy-lead { bottom: var(--s-10); transform: translate3d(0, calc((1 - var(--cl, 1)) * -24px), 0); }
+  .copy-4 { transform: translate3d(0, calc((1 - var(--c4)) * 24px), 0); }
+  .copy-5 { transform: translate3d(0, calc((1 - var(--c5)) * 24px), 0); bottom: 248px; }
+  .fabric-list { bottom: var(--s-10); }
+  .prop-words span { top: 27%; }
+  .pillars { left: var(--s-10); right: var(--s-10); grid-template-columns: repeat(2, 1fr); gap: var(--s-3) var(--s-6); }
+  .pillars li { font-size: var(--fs-sm); padding-top: var(--s-2); }
+  .tag.bead { width: 152px; }
+  .tag.name b { font-size: var(--fs-xs); }
+  /* chapter 3: the scrim runs bottom-up behind the copy instead of left-to-right */
+  .copy-3::before {
+    left: calc(-1 * var(--s-10)); right: calc(-1 * var(--s-10)); width: auto;
+    top: calc(-1 * var(--s-16)); height: 200vh;
+    background: linear-gradient(180deg, transparent 0%, var(--blue-midnight) var(--s-16));
+  }
+  .stage::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 58%; z-index: 4; pointer-events: none;
+    opacity: calc((1 - var(--c1)) * (1 - var(--c2, 0))); /* none on the first frame (its copy has its own scrim); chapter 2's copy is at the top: keep the window unshaded */
+    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--page-bg) 78%, transparent) 42%, var(--page-bg) 100%);
+    transition: background var(--dur-look) var(--ease-out);
+  }
+  /* dark looks: light eyebrow/copy needs the scrim to start under the eyebrow, not at it */
+  body:not([data-look="ice"]) .stage::after {
+    height: 70%;
+    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--page-bg) 80%, transparent) 30%, var(--page-bg) 100%);
+  }
+  .meta, .scroll-hint { display: none; }
+}
+
+/* ------------------------------------------------------------------ phone */
+@media (max-width: 767px) {
+  .site-header { padding: var(--s-6); }
+  .logo { width: 136px; }
+  .copy-2, .copy-3 {
+    left: var(--s-6); right: var(--s-6);
+    bottom: 104px;
+  }
+  .copy-2 { bottom: auto; top: 80px; }
+  .copy.copy-1 { left: var(--s-6); bottom: var(--s-12); }
+  .copy-1::before { left: calc(-1 * var(--s-6)); bottom: calc(-1 * var(--s-12)); }
+  .copy-lead, .copy-4, .copy-5, .pillars { left: var(--s-6); right: var(--s-6); }
+  .copy-4 { bottom: 104px; }
+  .fabric-list { bottom: var(--s-8); padding: 0 var(--s-4); }
+  .pillars { bottom: 88px; }
+  .copy-5 { bottom: 232px; }
+  .details { gap: var(--s-2) var(--s-3); }
+  .details li { gap: var(--s-3); letter-spacing: 0.12em; }
+  .stage::after { height: 62%; }
+  .meta, .scroll-hint, .hud-dial { display: none; }
+}
+
+/* portrait tablets: the head is framed larger, so the word sits higher to stay readable */
+@media (min-width: 600px) and (max-aspect-ratio: 9/10) {
+  .brand-mark { top: 6vh; left: 4vw; width: 90vw; }
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .bg-blobs i, .scroll-hint i::after { animation: none; }
+}
+
+/* ------------------------------------------------------------------ still images */
+/* .poster: the first frame as an image, up before the 3D has loaded; the live canvas takes over from it.
+ * body.stills: no live 3D on this device; images for every step (stills.js, tools/make_stills.mjs). */
+.still { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.poster { transition: opacity 500ms var(--ease-out); }
+body.loaded:not(.stills) .poster { opacity: 0; }
+.poster ~ .loader { display: none; }
+body.stills .stage .webgl { display: none; }
+body.stills .still { opacity: var(--show, 0); transition: opacity 500ms var(--ease-out); }
+body.stills .poster { opacity: var(--show, 1); }
+body.stills .labels, body.stills .bead-labels { opacity: var(--show, 0); transition: opacity 500ms var(--ease-out); }
+body.stills :is(.copy, .brand-mark, .logo, .meta, .scroll-hint, .fabric-list, .prop-words span) { transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); }
+body.stills .bg-blobs i { animation: none; }
+/* three images need less scrolling than the moving camera did */
+body.stills-short .hero { height: 340vh; }
