@@ -363,11 +363,14 @@ body[data-look="holo"] {
 @keyframes hint { to { transform: translateY(44px); } }
 
 .loader {
-  position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  position: absolute; z-index: 6; left: 32%; top: 60%; transform: translate(-50%, -50%); /* where the statue will stand */
   font-size: var(--fs-xs); letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-dim);
   transition: opacity 400ms ease, visibility 0s linear 400ms;
 }
 body.loaded .loader { opacity: 0; visibility: hidden; }
+/* no picture stands in for the statue while the 3D loads: he fades in, already turning */
+.hero .webgl { opacity: 0; transition: opacity 900ms var(--ease-out); }
+body.loaded .hero .webgl { opacity: 1; }
 
 /* ------------------------------------------------------------------ tablet */
 @media (max-width: 1100px) {
@@ -404,6 +407,7 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
     background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--blue-midnight) 84%, transparent) var(--s-32), var(--blue-midnight) 100%);
   }
   .brand-mark { left: 3vw; top: 13vh; width: 94vw; }
+  .loader { left: 50%; top: 50%; }
   /* screen 3: shoe on top, words at the bottom */
   .copy-lead, .copy-4, .copy-5 {
     left: var(--s-10); right: var(--s-10); width: auto; max-width: 560px;
@@ -472,13 +476,10 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
 }
 
 /* ------------------------------------------------------------------ still images */
-/* .poster: the first frame as an image, up before the 3D has loaded; the live canvas takes over from it.
+/* .poster: the first frame as an image, only for devices without the live 3D.
  * body.stills: no live 3D on this device; images for every step (stills.js, tools/make_stills.mjs). */
 .still { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .still img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.poster { transition: opacity 500ms var(--ease-out); }
-body.loaded:not(.stills) .poster { opacity: 0; }
-.poster ~ .loader { display: none; }
 body.stills .stage .webgl { display: none; }
 body.stills .still { opacity: var(--show, 0); transition: opacity 500ms var(--ease-out); }
 body.stills .poster { opacity: var(--show, 1); }

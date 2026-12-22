@@ -29,8 +29,8 @@ export async function startStills({ live }) {
   /* ---------------------------------------------------------------- hero: first frame, sleeve, beads */
   {
     const hero = document.getElementById("hero"), stage = hero.querySelector(".stage"), canvas = stage.querySelector(".webgl");
-    const pics = [stage.querySelector(".poster"), picture("layers", "s2"), picture("beads", "s3")];
-    canvas.after(pics[1], pics[2]);
+    const pics = [picture("first", "poster"), picture("layers", "s2"), picture("beads", "s3")];
+    canvas.after(...pics);
     const copy = [null, stage.querySelector(".copy-2"), stage.querySelector(".copy-3")];
     stage.querySelectorAll(".labels .tag, .labels .dot, .bead-labels .tag, .bead-labels .dot, .leaders path").forEach((el) => el.remove());
     const list = stage.querySelector(".layer-list");
