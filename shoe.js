@@ -22,7 +22,7 @@ export const SQ = {
   // pinned from q = −0.41 (−LEAD / PIN): the company statement holds first, then the headline
   lead: [-2, -2, -0.15, -0.09], // company statement: up as the page arrives, out (c,d)
   intro: [-0.09, -0.03, 0.06, 0.12], // headline: in (a,b), out (c,d)
-  leadLift: 0.07,             // phones: the shoe sits this much higher (of the screen) while the statement is up
+  leadLift: 0.11,             // phones: the shoe sits this much higher (of the screen) while the statement is up
   turnedIn: -0.2,             // the shoe has finished turning in
   // the turn: [arrive, leave] per feature; the shoe glides between them
   stops: { breathable: [0.13, 0.2], waterproof: [0.27, 0.34], static: [0.41, 0.48], hivis: [0.55, 0.62] },

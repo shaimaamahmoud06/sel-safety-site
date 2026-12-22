@@ -56,6 +56,10 @@
   --shadow-card: 0 32px 64px -24px color-mix(in srgb, var(--sel-blue) 34%, transparent);
   --shadow-pill: 0 12px 32px -12px color-mix(in srgb, var(--sel-blue) 32%, transparent);
 
+  /* Room for the "Powered by Netlify" badge (fixed, bottom right, 202 x 64px): 0 when it is not on the page */
+  --badge: 0px;
+  --badge-clear: calc(var(--badge) * 1.1875); /* 76px: the badge and a small gap */
+
   /* 4px grid */
   --s-1: 4px;
   --s-2: 8px;
@@ -73,3 +77,4 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-look: 900ms;
 }
+:root:has(#nl-badge-frame) { --badge: 64px; }

@@ -343,14 +343,14 @@ body[data-look="holo"] {
 /* ------------------------------------------------------------------ bottom row */
 .meta {
   /* right side, next to the scroll hint: the bust fills the bottom-left */
-  position: absolute; z-index: 5; right: calc(var(--s-16) + 96px); bottom: var(--s-10);
+  position: absolute; z-index: 5; right: calc(var(--s-16) + 96px); bottom: max(var(--s-10), var(--badge-clear));
   display: flex; gap: var(--s-6);
   font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim);
   opacity: var(--c1);
 }
 .meta li + li::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--line); margin-right: var(--s-6); vertical-align: middle; }
 .scroll-hint {
-  position: absolute; z-index: 5; right: var(--s-16); bottom: var(--s-10);
+  position: absolute; z-index: 5; right: var(--s-16); bottom: max(var(--s-10), var(--badge-clear));
   display: flex; align-items: center; gap: var(--s-3);
   font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim);
   opacity: calc(var(--c1) * 1);
@@ -397,10 +397,10 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
   }
   .copy-2 { top: auto; bottom: auto; top: 96px; }
   /* first frame: the words sit at the foot of the jacket, on their own scrim */
-  .copy.copy-1 { left: var(--s-10); top: auto; bottom: var(--s-16); transform: translate3d(0, calc((1 - var(--c1)) * -32px), 0); }
+  .copy.copy-1 { --foot: max(var(--s-16), var(--badge-clear)); left: var(--s-10); top: auto; bottom: var(--foot); transform: translate3d(0, calc((1 - var(--c1)) * -32px), 0); }
   .copy-1::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
-    left: calc(-1 * var(--s-10)); width: 100vw; top: calc(-1 * var(--s-32)); bottom: calc(-1 * var(--s-16));
+    left: calc(-1 * var(--s-10)); width: 100vw; top: calc(-1 * var(--s-32)); bottom: calc(-1 * var(--foot));
     background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--blue-midnight) 84%, transparent) var(--s-32), var(--blue-midnight) 100%);
   }
   .brand-mark { left: 3vw; top: 13vh; width: 94vw; }
@@ -409,11 +409,11 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
     left: var(--s-10); right: var(--s-10); width: auto; max-width: 560px;
     top: auto; bottom: 120px;
   }
-  body.stills .shoe-page .shoe-still { transform: translate3d(0, calc(var(--cl, 0) * -7%), 0); } /* as SQ.leadLift */
-  .copy-lead { bottom: var(--s-10); transform: translate3d(0, calc((1 - var(--cl, 1)) * -24px), 0); }
+  body.stills .shoe-page .shoe-still { transform: translate3d(0, calc(var(--cl, 0) * -11%), 0); } /* as SQ.leadLift */
+  .copy-lead { bottom: max(var(--s-10), var(--badge-clear)); transform: translate3d(0, calc((1 - var(--cl, 1)) * -24px), 0); }
   .copy-4 { transform: translate3d(0, calc((1 - var(--c4)) * 24px), 0); }
   .copy-5 { transform: translate3d(0, calc((1 - var(--c5)) * 24px), 0); bottom: 248px; }
-  .fabric-list { bottom: var(--s-10); }
+  .fabric-list { bottom: max(var(--s-10), var(--badge-clear)); }
   .prop-words span { top: 27%; }
   .pillars { left: var(--s-10); right: var(--s-10); grid-template-columns: repeat(2, 1fr); gap: var(--s-3) var(--s-6); }
   .pillars li { font-size: var(--fs-sm); padding-top: var(--s-2); }
@@ -448,11 +448,11 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
     bottom: 104px;
   }
   .copy-2 { bottom: auto; top: 80px; }
-  .copy.copy-1 { left: var(--s-6); bottom: var(--s-12); }
-  .copy-1::before { left: calc(-1 * var(--s-6)); bottom: calc(-1 * var(--s-12)); }
+  .copy.copy-1 { --foot: max(var(--s-12), var(--badge-clear)); left: var(--s-6); }
+  .copy-1::before { left: calc(-1 * var(--s-6)); }
   .copy-lead, .copy-4, .copy-5, .pillars { left: var(--s-6); right: var(--s-6); }
   .copy-4 { bottom: 104px; }
-  .fabric-list { bottom: var(--s-8); padding: 0 var(--s-4); }
+  .fabric-list { bottom: max(var(--s-8), var(--badge-clear)); padding: 0 var(--s-4); }
   .pillars { bottom: 88px; }
   .copy-5 { bottom: 232px; }
   .details { gap: var(--s-2) var(--s-3); }
